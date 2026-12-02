@@ -105,7 +105,7 @@ export default function FinalCTA() {
             <div className="relative grid gap-14 p-7 sm:p-10 md:p-14 lg:grid-cols-12 lg:gap-10 lg:p-16">
               {/* Copy */}
               <div className="flex flex-col lg:col-span-7">
-                <Reveal as="p" className="eyebrow"><span className="text-fg">06.</span> contact</Reveal>
+                <Reveal as="p" className="eyebrow"><span className="text-fg">07.</span> contact</Reveal>
                 <SplitText id="cta-title" lines={['Have a project', 'in mind? *Let’s*', '*build it.*']}
                   className="mt-7 text-[clamp(2.6rem,6vw,5.6rem)] leading-[0.92] font-medium tracking-[-0.055em]" />
                 <Reveal as="p" index={2} className="mt-8 max-w-md text-lg leading-relaxed text-muted">

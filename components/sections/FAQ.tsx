@@ -15,7 +15,7 @@ export default function FAQ() {
     <section id="faq" className="section" aria-labelledby="faq-title">
       <div className="container-x grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <SectionHeading index="05" label="FAQ" id="faq-title" title={['Questions,', '*answered.*']} className="mb-0!" />
+          <SectionHeading index="06" label="FAQ" id="faq-title" title={['Questions,', '*answered.*']} className="mb-0!" />
         </div>
         <ul className="border-b border-line lg:col-span-7">
           {faqs.map((f, i) => {
