@@ -56,7 +56,7 @@ export default function About() {
   return (
     <section id="about" className="section" aria-labelledby="about-title">
       <div className="container-x">
-        <Reveal as="p" className="eyebrow"><span className="text-fg">04.</span> about</Reveal>
+        <Reveal as="p" className="eyebrow"><span className="text-fg">05.</span> about</Reveal>
         <h2 id="about-title" className="sr-only">About {site.name}</h2>
 
         <div className="mt-10 max-w-6xl"><ScrubStatement /></div>

@@ -1,82 +1,77 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { projects, site } from '@/lib/data';
-import { prefersReducedMotion } from '@/lib/motion';
+import { isFinePointer, prefersReducedMotion } from '@/lib/motion';
 import SectionHeading from '@/components/ui/SectionHeading';
-import Reveal from '@/components/ui/Reveal';
 import Icon from '@/components/ui/Icon';
+import Magnetic from '@/components/ui/Magnetic';
 import ProjectVisual from '@/components/ui/ProjectVisual';
-import { useInView } from '@/components/ui/useInView';
 
 gsap.registerPlugin(ScrollTrigger);
 
-function Card({ p, i }: { p: (typeof projects)[number]; i: number }) {
-  const card = useRef<HTMLLIElement>(null);
-  useInView(card, { threshold: 0.05, margin: '0px' });
+/** Screenshot in a browser frame that tilts toward the pointer. */
+function BrowserFrame({ p }: { p: (typeof projects)[number] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !isFinePointer() || prefersReducedMotion()) return;
+    const rx = gsap.quickTo(el, 'rotationX', { duration: 0.8, ease: 'power3' });
+    const ry = gsap.quickTo(el, 'rotationY', { duration: 0.8, ease: 'power3' });
+    const host = el.parentElement!;
+    const move = (e: PointerEvent) => {
+      const r = host.getBoundingClientRect();
+      ry(((e.clientX - r.left) / r.width - 0.5) * 10);
+      rx((0.5 - (e.clientY - r.top) / r.height) * 8);
+    };
+    const leave = () => { rx(0); ry(0); };
+    host.addEventListener('pointermove', move);
+    host.addEventListener('pointerleave', leave);
+    return () => { host.removeEventListener('pointermove', move); host.removeEventListener('pointerleave', leave); };
+  }, []);
+  const host = p.link.replace(/^https?:\/\//, '');
   return (
-    <li ref={card} data-card className="w-full shrink-0 lg:w-[min(60vw,54rem,calc((100svh-17rem)*1.6))]">
-      <Link href={`/work/${p.slug}`} className="group block" data-cursor="View" aria-label={`${p.title}: read case study`}>
-        <div className="clip-reveal relative aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-subtle">
-          <div className="clip-inner absolute inset-0">
-            <div data-parallax className="absolute inset-y-0 -inset-x-[8%]">
-              <div className="absolute inset-0 transition-transform duration-[1.4s] ease-out-expo group-hover:scale-[1.06]">
-                <ProjectVisual project={p} sizes="(min-width: 1024px) 60vw, 100vw" />
-              </div>
-            </div>
-          </div>
-          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 transition-opacity duration-700 group-hover:opacity-100" />
-          <span className="absolute top-5 left-5 flex items-center gap-2 rounded-full bg-bg/85 px-3 py-1.5 font-mono text-[11px] text-fg backdrop-blur-md">
-            <span className="text-muted">~/projects/</span>{p.slug}
-          </span>
-          <span className="absolute top-5 right-5 flex items-center gap-1.5 rounded-full bg-bg/85 px-3 py-1.5 font-mono text-[11px] text-fg backdrop-blur-md">
-            <span className="size-1.5 rounded-full bg-[#3ecf8e]" /> build passing
+    <div className="[perspective:1400px]">
+      <div ref={ref} className="relative overflow-hidden rounded-2xl border border-line bg-bg shadow-[0_40px_80px_-30px_color-mix(in_oklab,var(--tint)_55%,transparent)] [transform-style:preserve-3d]">
+        <div className="flex items-center gap-3 border-b border-line bg-elevated px-4 py-2.5">
+          <div className="dots" aria-hidden="true"><i /><i /><i /></div>
+          <span className="flex min-w-0 flex-1 items-center gap-2 truncate rounded-md bg-subtle px-3 py-1 font-mono text-[11px] text-muted">
+            <svg viewBox="0 0 24 24" className="size-3 shrink-0 fill-none stroke-current" strokeWidth="2" aria-hidden="true"><path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z" /></svg>
+            <span className="truncate">{host}</span>
           </span>
         </div>
-        <div className="mt-7 flex items-start justify-between gap-6">
-          <div className="min-w-0">
-            <h3 className="text-[clamp(2rem,3.4vw,3.2rem)] leading-none font-medium">
-              <span className="link-line pb-1">{p.title}</span>
-            </h3>
-            <p className="mt-3 text-lg text-muted">{p.tagline}</p>
+        <div className="relative aspect-[16/10] overflow-hidden">
+          <div className="absolute inset-0 transition-transform duration-[1.2s] ease-out-expo group-hover:scale-[1.04]">
+            <ProjectVisual project={p} sizes="(min-width: 1024px) 700px, 100vw" />
           </div>
-          <span aria-hidden="true" className="mt-1 grid size-12 shrink-0 place-items-center rounded-full border border-line-strong transition-all duration-700 ease-out-expo group-hover:rotate-45 group-hover:border-coral group-hover:bg-coral group-hover:text-ink">
-            <Icon name="arrowUpRight" size={18} />
-          </span>
         </div>
-        <ul className="mt-5 flex flex-wrap gap-2">{p.tech.slice(0, 4).map((t) => <li key={t} className="tag">{t}</li>)}</ul>
-      </Link>
-    </li>
+      </div>
+    </div>
   );
 }
 
+/**
+ * Stacked project cards: each card pins near the top while the next one slides over it;
+ * the covered card scales back and dims, giving a deck-of-cards depth effect.
+ */
 export default function Projects() {
-  const root = useRef<HTMLElement>(null);
-  const pin = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLUListElement>(null);
-  const bar = useRef<HTMLSpanElement>(null);
+  const list = useRef<HTMLOListElement>(null);
 
-  // Desktop: pin the gallery and turn vertical scroll into horizontal travel
   useEffect(() => {
     if (prefersReducedMotion()) return;
+    const cards = gsap.utils.toArray<HTMLElement>('[data-stack-card]', list.current);
+    // Deck effect only where cards are pinned (lg+); phones get a plain list
     const mm = gsap.matchMedia();
     mm.add('(min-width: 1024px)', () => {
-      const el = track.current!;
-      const distance = () => el.scrollWidth - window.innerWidth;
-      const move = gsap.to(el, {
-        x: () => -distance(), ease: 'none',
-        scrollTrigger: {
-          trigger: pin.current, pin: true, scrub: 1, start: 'top top', end: () => `+=${distance()}`, invalidateOnRefresh: true,
-          onUpdate: (self) => { if (bar.current) bar.current.style.transform = `scaleX(${self.progress})`; },
-        },
-      });
-      gsap.utils.toArray<HTMLElement>('[data-parallax]', el).forEach((img) => {
-        gsap.fromTo(img, { xPercent: -6 }, {
-          xPercent: 6, ease: 'none',
-          scrollTrigger: { trigger: img, containerAnimation: move, start: 'left right', end: 'right left', scrub: true },
+      cards.forEach((card, k) => {
+        const next = cards[k + 1];
+        if (!next) return;
+        gsap.to(card.querySelector('[data-stack-inner]'), {
+          scale: 0.9, opacity: 0.35, filter: 'blur(2px)', ease: 'none',
+          scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top+=120', scrub: true },
         });
       });
     });
@@ -84,35 +79,55 @@ export default function Projects() {
   }, []);
 
   return (
-    <section id="projects" ref={root} className="section pb-0 lg:pb-0" aria-labelledby="projects-title">
-      <div className="container-x flex flex-wrap items-end justify-between gap-8">
-        <SectionHeading index="02" label="Selected work" id="projects-title" title={['Things I’ve', '*engineered.*']} className="mb-0!" />
-        <Reveal as="p" index={2} className="max-w-sm text-lg leading-relaxed text-muted">
-          Backends, AI pipelines and full-stack systems. Each one starts from the data model and the failure modes.
-        </Reveal>
-      </div>
+    <section id="projects" className="section relative isolate" aria-labelledby="projects-title">
+      <div className="container-x">
+        <div className="flex flex-wrap items-end justify-between gap-8">
+          <SectionHeading index="03" label="Selected work" id="projects-title" title={['Things I’ve', '*engineered.*']} className="mb-0!" />
+          <p className="max-w-sm text-lg leading-relaxed text-muted">Backends, AI pipelines and full-stack systems. Each one starts from the data model and the failure modes.</p>
+        </div>
 
-      <div ref={pin} className="relative mt-16 md:mt-24 lg:flex lg:h-[100svh] lg:flex-col lg:justify-center lg:overflow-hidden">
-        <ul ref={track}
-          className="container-x flex flex-col gap-20 lg:m-0 lg:w-max lg:max-w-none lg:flex-row lg:items-start lg:gap-14 lg:pr-[10vw] lg:pl-[max(2.5rem,calc((100vw-84rem)/2+2.5rem))]">
-          {projects.map((p, i) => <Card key={p.slug} p={p} i={i} />)}
-          <li className="flex shrink-0 lg:w-[26rem] lg:self-stretch">
-            <a href={site.socials.github} target="_blank" rel="noopener" data-cursor="GitHub"
-              className="group flex w-full flex-col justify-between gap-10 rounded-[1.25rem] border border-line p-8 transition-colors duration-700 hover:border-coral lg:aspect-auto">
-              <Icon name="github" size={36} />
-              <div>
-                <p className="font-serif text-4xl italic">More on GitHub</p>
-                <p className="mt-3 text-muted">Experiments, libraries and everything in between.</p>
-                <span className="mt-8 inline-flex items-center gap-2 text-sm"><span className="link-line">Browse repositories</span> <Icon name="arrowUpRight" size={14} /></span>
+        <ol ref={list} className="mt-16 md:mt-24">
+          {projects.map((p, k) => (
+            <li key={p.slug} data-stack-card className="mb-6 last:mb-0 lg:sticky lg:mb-8 lg:top-[var(--stack-top)]" style={{ ['--stack-top' as string]: `calc(6rem + ${k * 1.25}rem)` } as CSSProperties}>
+              <div data-stack-inner className={`bento tint-${p.accent} no-lift group origin-top p-5 will-change-transform md:p-8 lg:p-10`}>
+                <div aria-hidden="true" className="wash -top-1/3 -right-1/4 h-[36rem] w-[36rem]" />
+                <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+                  {/* Copy */}
+                  <div className="lg:col-span-5">
+                    <div className="flex items-center gap-3 font-mono text-xs">
+                      <span className="rounded-full bg-[color:color-mix(in_oklab,var(--tint)_16%,transparent)] px-2.5 py-1 text-tint">{String(k + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
+                      <span className="text-muted">{p.tagline}</span>
+                    </div>
+                    <h3 className="mt-6 text-[clamp(2.4rem,4.6vw,4.2rem)] leading-[0.95] font-medium tracking-[-0.05em]">{p.title}</h3>
+                    <ul className="mt-6 space-y-2.5">
+                      {p.highlights.map((h) => (
+                        <li key={h} className="flex gap-3 text-sm text-muted">
+                          <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-tint" />{h}
+                        </li>
+                      ))}
+                    </ul>
+                    <ul className="mt-6 flex flex-wrap gap-2">{p.tech.map((t) => <li key={t} className="tag">{t}</li>)}</ul>
+                    <div className="mt-8 flex flex-wrap gap-3">
+                      <Magnetic>
+                        <Link href={`/work/${p.slug}`} className="btn btn-primary btn-sm">Case study <Icon name="arrowUpRight" size={14} className="nudge" /></Link>
+                      </Magnetic>
+                      <a href={p.link} target="_blank" rel="noopener" className="btn btn-ghost btn-sm">
+                        {p.link.includes('github') ? <><Icon name="github" size={14} /> Source</> : <>{p.linkLabel}</>}
+                      </a>
+                    </div>
+                  </div>
+                  {/* Visual */}
+                  <Link href={`/work/${p.slug}`} data-cursor="View" className="block lg:col-span-7" aria-label={`${p.title}: read case study`}>
+                    <BrowserFrame p={p} />
+                  </Link>
+                </div>
               </div>
-            </a>
-          </li>
-        </ul>
-        {/* Travel progress (desktop) */}
-        <div aria-hidden="true" className="container-x mt-12 hidden items-center gap-4 font-mono text-[11px] text-muted lg:flex">
-          <span>git log --projects</span>
-          <span className="relative h-px flex-1 bg-line"><span ref={bar} className="absolute inset-0 origin-left bg-coral" style={{ transform: 'scaleX(0)' }} /></span>
-          <span>{String(projects.length).padStart(2, '0')} repos</span>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-10 flex justify-center">
+          <a href={site.socials.github} target="_blank" rel="noopener" className="btn btn-ghost"><Icon name="github" size={16} /> More on GitHub</a>
         </div>
       </div>
     </section>

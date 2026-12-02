@@ -10,6 +10,11 @@
   --stone: #e3ddd3;
   --coral: #f95c4b;
   --black: #0b0a09;
+  /* Secondary accents: used for per-section / per-project colour */
+  --violet: #8b7bff;
+  --mint: #3ecf8e;
+  --amber: #ffb547;
+  --sky: #5cc8ff;
 
   --bg: var(--paper);
   --bg-elevated: #faf8f5;
@@ -77,6 +82,10 @@
   --color-stone: var(--stone);
   --color-coral: var(--coral);
   --color-ink: var(--black);
+  --color-violet: var(--violet);
+  --color-mint: var(--mint);
+  --color-amber: var(--amber);
+  --color-sky: var(--sky);
 
   --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
@@ -330,4 +339,148 @@ html:not(.booted) { --boot: .85s; }
   .clip-reveal > .clip-inner { transform: none; transition: none; }
   .clip-load { animation: none; }
   .draw-x { transform: none; transition: none; }
+}
+
+/* ── Bento / glass cards ─────────────────────────────────── */
+.bento {
+  --tint: var(--coral);
+  position: relative; isolation: isolate; overflow: hidden;
+  border-radius: 1.5rem; border: 1px solid var(--border);
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--tint) 14%, transparent), transparent 60%),
+    linear-gradient(180deg, color-mix(in oklab, var(--bg-elevated) 92%, white 3%), var(--bg-elevated));
+  box-shadow: var(--shadow-soft);
+  transition: border-color .5s var(--ease-out-expo), transform .6s var(--ease-out-expo), box-shadow .6s var(--ease-out-expo);
+}
+.bento::after { /* cursor spotlight */
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .4s;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--tint) 18%, transparent), transparent 65%);
+}
+.bento:hover { border-color: color-mix(in oklab, var(--tint) 45%, var(--border)); transform: translateY(-4px);
+  box-shadow: var(--shadow-soft), 0 30px 60px -30px color-mix(in oklab, var(--tint) 45%, transparent); }
+.bento:hover::after { opacity: 1; }
+.bento.no-lift:hover { transform: none; }
+.tint-coral { --tint: var(--coral); } .tint-violet { --tint: var(--violet); } .tint-mint { --tint: var(--mint); }
+.tint-amber { --tint: var(--amber); } .tint-sky { --tint: var(--sky); }
+.text-tint { color: var(--tint); }
+.bg-tint { background: var(--tint); }
+
+/* Section colour wash: a soft hue behind a section */
+.wash { position: absolute; pointer-events: none; border-radius: 999px; z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--tint) 22%, transparent), transparent); }
+
+/* Gradient text for big accents */
+.text-spectrum {
+  background: linear-gradient(100deg, var(--coral), var(--amber) 35%, var(--violet) 70%, var(--sky));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* Bento entrance */
+.bento-in { opacity: 0; transform: translate3d(0, 40px, 0) scale(.97); transition: opacity .8s var(--ease-out-expo), transform 1s var(--ease-out-expo); transition-delay: calc(var(--i, 0) * 70ms); }
+.is-in .bento-in, .bento-in.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .bento-in { opacity: 1; transform: none; transition: none; }
+  .bento:hover { transform: none; }
+}
+
+/* ── Hero ─────────────────────────────────────────────────── */
+@property --hero-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
+/* Aurora: three slow, blurred colour blobs */
+.hero-aurora { position: absolute; inset: 0; }
+.hero-aurora > i { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .38; will-change: transform;
+  animation: aurora 26s ease-in-out infinite alternate; }
+.hero-aurora > i:nth-child(1) { width: 46vmax; height: 46vmax; top: -22%; right: -12%; background: color-mix(in oklab, var(--coral) 55%, transparent); }
+.hero-aurora > i:nth-child(2) { width: 40vmax; height: 40vmax; bottom: -30%; left: -14%; background: color-mix(in oklab, var(--violet) 60%, transparent); animation-delay: -9s; animation-duration: 30s; }
+.hero-aurora > i:nth-child(3) { width: 26vmax; height: 26vmax; top: 30%; left: 38%; background: color-mix(in oklab, var(--amber) 45%, transparent); opacity: .22; animation-delay: -15s; animation-duration: 22s; }
+[data-theme='light'] .hero-aurora > i { opacity: .26; }
+@keyframes aurora {
+  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  50% { transform: translate3d(-10%, 8%, 0) scale(1.15) rotate(35deg); }
+  100% { transform: translate3d(8%, -6%, 0) scale(.92) rotate(-20deg); }
+}
+
+/* Perspective grid floor that drifts toward the viewer */
+.hero-grid { position: absolute; left: -50%; right: -50%; bottom: -6%; height: 58%;
+  background-image: linear-gradient(color-mix(in oklab, var(--text) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--text) 9%, transparent) 1px, transparent 1px);
+  background-size: 72px 72px; transform: perspective(520px) rotateX(64deg); transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 5%, transparent 80%); mask-image: linear-gradient(to top, #000 5%, transparent 80%);
+  animation: grid-drift 5s linear infinite; }
+@keyframes grid-drift { to { background-position: 0 72px, 0 0; } }
+
+/* Soft glow that trails the pointer */
+.hero-spot { position: absolute; inset: 0;
+  background: radial-gradient(620px circle at var(--hx, 70%) var(--hy, 40%), color-mix(in oklab, var(--coral) 11%, transparent), transparent 60%); }
+
+/* Status pill with a light running around its border */
+.glow-pill { position: relative; isolation: isolate; border-radius: 999px;
+  background: color-mix(in oklab, var(--bg-elevated) 70%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.glow-pill::before { content: ''; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; padding: 1px;
+  background: conic-gradient(from var(--hero-angle), var(--border-strong) 0 58%, var(--coral) 74%, var(--amber) 82%, var(--border-strong) 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: hero-spin 4.5s linear infinite; }
+@keyframes hero-spin { to { --hero-angle: 360deg; } }
+
+/* Rotating role under the prompt */
+.role-line { display: inline-flex; align-items: baseline; gap: .35rem; opacity: 0; transform: translateY(6px);
+  transition: opacity .6s var(--ease-out-expo), transform .8s var(--ease-out-expo); }
+.role-line.is-shown { opacity: 1; transform: none; }
+.roles { display: inline-grid; overflow: hidden; color: var(--text); }
+.roles > span { grid-area: 1 / 1; white-space: nowrap; opacity: 0; filter: blur(4px); transform: translateY(100%);
+  transition: transform .8s var(--ease-out-expo), opacity .5s, filter .6s; }
+.roles > span.is-on { opacity: 1; filter: none; transform: none; }
+.roles > span.is-out { transform: translateY(-100%); }
+.role-line .caret::after { width: .45em; }
+
+/* Headline: words rise, un-blur and settle; accents keep their light sweep */
+.hero-title.split-load .w > span { animation: hero-word 1.3s var(--ease-out-expo) both;
+  animation-delay: calc(var(--boot, 0s) + var(--d, 0s) + var(--wi) * 60ms); }
+.hero-title.split-load .w > .accent { animation: hero-word 1.3s var(--ease-out-expo) both, shine 7s var(--ease-in-out-quart) infinite;
+  animation-delay: calc(var(--boot, 0s) + var(--d, 0s) + var(--wi) * 60ms), calc(var(--boot, 0s) + 1.8s); }
+@keyframes hero-word { from { transform: translate3d(0, 110%, 0) rotate(6deg); opacity: 0; filter: blur(8px); } }
+
+/* Primary CTA: glow + periodic shine */
+.btn-shine { box-shadow: 0 14px 40px -14px var(--accent-glow); }
+.btn-shine:hover { box-shadow: 0 18px 50px -12px var(--accent-glow); }
+.btn-shine::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(249, 92, 75, .38) 50%, transparent 70%);
+  transform: translateX(-120%); animation: btn-shine 5s var(--ease-in-out-quart) infinite; animation-delay: calc(var(--boot, 0s) + 2.2s); }
+@keyframes btn-shine { 0% { transform: translateX(-120%); } 30%, 100% { transform: translateX(120%); } }
+
+/* Stack chips pop in one by one */
+.chip-in { animation: chip-in .9s var(--ease-out-expo) both; animation-delay: calc(var(--boot, 0s) + .6s + var(--i, 0) * 70ms); }
+@keyframes chip-in { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.9); filter: blur(4px); } }
+
+/* Globe glow + floating glass cards */
+.globe-halo { position: absolute; inset: 12%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--violet) 26%, transparent), transparent);
+  filter: blur(30px); animation: halo 6s ease-in-out infinite alternate; }
+@keyframes halo { to { transform: scale(1.12); opacity: .7; } }
+.glass { position: relative; border-radius: 1rem; border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--bg-elevated) 62%, transparent);
+  backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: var(--shadow-soft), 0 24px 50px -28px rgba(0, 0, 0, .55);
+  transition: border-color .5s var(--ease-out-expo); }
+.glass:hover { border-color: var(--border-strong); }
+.float-a { animation: float 7s ease-in-out infinite; }
+.float-b { animation: float 8.5s ease-in-out -2.5s infinite; }
+.float-c { animation: float 9.5s ease-in-out -5s infinite; }
+@keyframes float { 50% { transform: translate3d(0, -10px, 0); } }
+
+.log-line { animation: log-in .6s var(--ease-out-expo) both; transition: opacity .6s; }
+@keyframes log-in { from { opacity: 0; transform: translate3d(0, -8px, 0); filter: blur(3px); } }
+
+.pipe { position: relative; display: block; height: 1px; overflow: hidden; background: var(--border-strong); }
+.pipe::after { content: ''; position: absolute; top: -1px; left: 0; width: 45%; height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--coral), transparent);
+  animation: pipe 1.6s linear infinite; animation-delay: calc(var(--i, 0) * .8s); }
+@keyframes pipe { from { transform: translateX(-100%); } to { transform: translateX(240%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-aurora > i, .hero-grid, .glow-pill::before, .globe-halo, .float-a, .float-b, .float-c, .pipe::after, .btn-shine::after { animation: none !important; }
+  .hero-title.split-load .w > span { animation: none !important; transform: none; filter: none; opacity: 1; }
+  .hero-title.split-load .w > .accent { background: none; color: var(--accent-text); }
+  .role-line, .roles > span { transition: none; }
+  .chip-in, .log-line { animation: none; }
 }

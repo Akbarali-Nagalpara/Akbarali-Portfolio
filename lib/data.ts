@@ -77,11 +77,14 @@ export type Project = {
   linkLabel: string;
   image?: string;
   imageAlt?: string;
+  /** Accent colour for this project's card */
+  accent: 'coral' | 'violet' | 'mint' | 'amber' | 'sky';
 };
 
 export const projects: Project[] = [
   {
     slug: 'endpoint-iq',
+    accent: 'violet',
     title: 'Endpoint-IQ',
     tagline: 'AI-powered automated API testing platform',
     description:
@@ -99,6 +102,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'buysmart-ai',
+    accent: 'mint',
     title: 'BuySmart AI',
     tagline: 'Intelligent e-commerce product analysis',
     description:
@@ -116,6 +120,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'inventory-system',
+    accent: 'amber',
     title: 'Inventory Management',
     tagline: 'Inventory, invoicing & customer management',
     description:
@@ -133,6 +138,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'crizavoise',
+    accent: 'coral',
     title: 'CrizaVoise',
     tagline: 'Open-source offline billing app',
     description:

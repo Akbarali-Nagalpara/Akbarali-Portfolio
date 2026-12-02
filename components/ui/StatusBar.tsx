@@ -6,7 +6,7 @@ import { openPalette } from './CommandPalette';
 
 /** File name shown for each home-page section id */
 const files: Record<string, string> = {
-  top: 'index.tsx', services: 'services.ts', projects: 'projects/', process: 'git.log',
+  top: 'index.tsx', overview: 'overview.tsx', services: 'services.ts', projects: 'projects/', process: 'git.log',
   about: 'profile.json', faq: 'faq.md', contact: 'contact.http',
 };
 

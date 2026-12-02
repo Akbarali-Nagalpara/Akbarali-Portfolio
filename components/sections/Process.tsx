@@ -45,7 +45,7 @@ export default function Process() {
     <section id="process" className="section" aria-labelledby="process-title">
       <div className="container-x grid gap-16 lg:grid-cols-12 lg:gap-10">
         <div className="lg:sticky lg:top-32 lg:col-span-5 lg:self-start">
-          <SectionHeading index="03" label="Process" id="process-title" title={['From idea to', '*production.*']}
+          <SectionHeading index="04" label="Process" id="process-title" title={['From idea to', '*production.*']}
             intro="Four commits, every project. Same order, no force-pushes." className="mb-0!" />
         </div>
 
